@@ -256,6 +256,13 @@ const res = await generateQR({ acqId: '970415', accountNo: '113366668888', accou
 genQRText({ acqId: '970415', accountNo: '113366668888', amount: 79000, addInfo: 'Ung ho' });
 ```
 
+- **`addInfo` / `memo`** holds at most 95 characters after cleaning (an EMVCo field is at most 99 characters long).
+  A longer one gives code `25` (`Invalid addInfo`), a code the API does not have. Banking apps may shorten it
+  further, so keep it short.
+- **`genQRText()`** writes values as given: `acqId` must be a 6-digit BIN (`findBank('ICB').bin`) and text must be
+  ASCII, otherwise it throws. `generateQR()` cleans the input for you.
+- **TypeScript:** declarations are included.
+
 ## Upgrading from 1.1.x
 
 No code change is needed. What changed only prints a `[vietqr]` warning (once per kind):

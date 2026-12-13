@@ -254,6 +254,12 @@ const res = await generateQR({ acqId: '970415', accountNo: '113366668888', accou
 genQRText({ acqId: '970415', accountNo: '113366668888', amount: 79000, addInfo: 'Ung ho' });
 ```
 
+- **`addInfo` / `memo`** dài tối đa 95 kí tự sau khi làm sạch (một trường EMVCo dài tối đa 99 kí tự). Dài hơn thì trả
+  mã `25` (`Invalid addInfo`), mã này API không có. Ứng dụng ngân hàng có thể cắt ngắn hơn nữa, nên viết ngắn gọn.
+- **`genQRText()`** ghi giá trị đúng như truyền vào: `acqId` phải là BIN 6 chữ số (`findBank('ICB').bin`) và nội dung
+  phải là ASCII, nếu không sẽ ném lỗi. `generateQR()` tự làm sạch dữ liệu.
+- **TypeScript:** đã kèm khai báo kiểu.
+
 ## Nâng cấp từ 1.1.x
 
 Không cần sửa code. Các phần đã thay đổi chỉ in một cảnh báo `[vietqr]` (mỗi loại một lần):

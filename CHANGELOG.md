@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Fix: `addInfo` / `memo` longer than 95 characters (after cleaning) returned code `00` with a QR text that banking
+  apps cannot read (field 62 written with a 3-digit length). `generateQR()` / `genQRCodeBase64()` now return the new
+  code `25` (`Invalid addInfo`). This code does not exist in api.vietqr.io, which still answers `00` in that case.
+- Fix: `genQRText()` no longer returns an unreadable QR text: it throws a `TypeError` when `acqId` is not a 6-digit
+  BIN, when `accountNo` is missing or when a value has non-ASCII characters, and a `RangeError` when a value is longer
+  than 99 characters. Valid input gives the same text as before.
+- TypeScript declarations (`index.d.ts`).
+
 ## 1.2.0
 
 Drop-in upgrade from 1.1.x: existing code keeps working, retired features only print a one-time `[vietqr]` warning.

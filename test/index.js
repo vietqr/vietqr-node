@@ -211,3 +211,73 @@ describe('no API keys, no template / gateway API', () => {
         assert.match(new VietQR().genQuickLink(SAMPLE), /^https:\/\/img\.vietqr\.io\/image\/970415-/);
     });
 });
+
+// A field longer than 99 characters cannot be written with the 2-digit EMVCo length: api.vietqr.io answers
+// "00" with an unreadable QR text for such an addInfo, the package reports an error instead.
+describe('addInfo length', () => {
+    const body = { accountNo: '113366668888', acqId: '970415', accountName: 'NGUYEN VAN A', template: 'text' };
+
+    it('accepts 95 characters, the longest that fits field 62', async () => {
+        const res = await generateQR(Object.assign({ addInfo: 'a'.repeat(95) }, body));
+        assert.equal(res.code, '00');
+        assert.ok(res.data.qrCode.includes('62990895' + 'a'.repeat(95) + '6304'));
+    });
+
+    it('code 25 for 96 characters and more', async () => {
+        for (const length of [96, 120]) {
+            const res = await generateQR(Object.assign({ addInfo: 'a'.repeat(length) }, body));
+            assert.equal(res.code, '25');
+            assert.equal(res.data, undefined);
+        }
+    });
+
+    it('counts the length after cleaning', async () => {
+        const res = await generateQR(Object.assign({ addInfo: 'ủ'.repeat(95) + '!!!' }, body));
+        assert.equal(res.code, '00');
+    });
+
+    it('genQRCodeBase64 returns the same error', async () => {
+        const res = await new VietQR().genQRCodeBase64(Object.assign({}, SAMPLE, { memo: 'a'.repeat(120) }));
+        assert.equal(res.data.code, '25');
+    });
+});
+
+describe('genQRText rejects input that cannot be encoded', () => {
+    const base = { acqId: '970415', accountNo: '113366668888' };
+
+    it('acqId that is not a 6-digit BIN', () => {
+        for (const acqId of ['ICB', 'vietinbank', '97041', '9704150', '', undefined]) {
+            assert.throws(() => genQRText(Object.assign({}, base, { acqId })), TypeError);
+        }
+        assert.throws(() => genQRText(), TypeError);
+    });
+
+    it('missing accountNo', () => {
+        assert.throws(() => genQRText({ acqId: '970415' }), TypeError);
+    });
+
+    it('non-ASCII text', () => {
+        assert.throws(() => genQRText(Object.assign({ addInfo: 'Ủng hộ' }, base)), TypeError);
+    });
+
+    it('value longer than 99 characters', () => {
+        assert.throws(() => genQRText(Object.assign({ addInfo: 'a'.repeat(96) }, base)), RangeError);
+        assert.doesNotThrow(() => genQRText(Object.assign({ addInfo: 'a'.repeat(95) }, base)));
+    });
+
+    it('accepts a numeric BIN and amount', () => {
+        assert.equal(
+            genQRText({ acqId: 970415, accountNo: 113366668888, amount: 790000, addInfo: 'dong qop quy vac xin' }),
+            ORIGIN[0].qr,
+        );
+    });
+});
+
+describe('type declarations', () => {
+    it('are published with the package', () => {
+        const pkg = require('../package.json');
+        assert.equal(pkg.types, 'index.d.ts');
+        assert.ok(pkg.files.includes('index.d.ts'));
+        assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '..', pkg.types)));
+    });
+});
