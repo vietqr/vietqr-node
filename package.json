@@ -3,8 +3,9 @@
   "version": "1.2.0",
   "description": "Generate VietQR (NAPAS 247) payment QR codes offline (payload text and plain QR images as PNG, JPG or SVG) and build img.vietqr.io Quick Links for template images.",
   "main": "index.js",
+  "types": "index.d.ts",
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/ && tsc -p type-test",
     "prepublishOnly": "npm test"
   },
   "repository": {
@@ -29,10 +30,12 @@
   },
   "devDependencies": {
     "jsqr": "^1.4.0",
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "typescript": "^7.0.2"
   },
   "files": [
     "index.js",
+    "index.d.ts",
     "lib",
     "README.en.md",
     "CHANGELOG.md"
