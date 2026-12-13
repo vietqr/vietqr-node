@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- TypeScript definitions (`index.d.ts`, `"types"` in package.json) for the 1.2.0 API: `VietQR`, `generateQR`, `genQRText`,
+  `BANKS`, `findBank`. Checked by `npm test` (`tsc -p type-test`, compile only).
+
 ## 1.2.0
 
 Drop-in upgrade from 1.1.x: existing code keeps working, retired features only print a one-time `[vietqr]` warning.
